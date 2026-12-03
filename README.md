@@ -1,5 +1,7 @@
 # lkd-middlewares-1-net — Pipeline de Middlewares no ASP.NET Core 10
 
+[![CI](https://github.com/LeaoSomogyi/lkd-middlewares-1-net/actions/workflows/ci.yml/badge.svg)](https://github.com/LeaoSomogyi/lkd-middlewares-1-net/actions/workflows/ci.yml)
+
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![C# 14](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
 ![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC%20%2B%20Controllers-512BD4)
