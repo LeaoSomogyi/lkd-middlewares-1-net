@@ -33,6 +33,8 @@ public sealed class ProductsController(IProductService productService) : Control
 
     [HttpPost]
     [RequireApiKey]
+    // Só documentação: sem isto o OpenAPI anuncia "200" (ele lê a assinatura, não o corpo do método).
+    [ProducesResponseType<ProductResponse>(StatusCodes.Status201Created)]
     public async Task<ActionResult<ProductResponse>> Create(
         [FromBody] ProductRequest request,
         CancellationToken cancellationToken)
@@ -58,6 +60,7 @@ public sealed class ProductsController(IProductService productService) : Control
 
     [HttpDelete("{id}")]
     [RequireApiKey]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(string id, CancellationToken cancellationToken)
     {
         await productService.DeleteAsync(id, cancellationToken);

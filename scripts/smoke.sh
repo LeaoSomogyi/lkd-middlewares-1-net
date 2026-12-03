@@ -64,4 +64,13 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE -H "X-Api-Key: $API_KEY"
 [ "$code" = 204 ] || fail "DELETE devolveu $code"
 ok "DELETE -> 204"
 
+code=$(curl -s -o "$body" -w '%{http_code}' "$BASE_URL/openapi/v1.json")
+[ "$code" = 200 ] || fail "openapi devolveu $code"
+jq -e '.paths["/api/products"] and .components.securitySchemes.ApiKey' "$body" >/dev/null || fail "openapi sem /api/products ou sem esquema ApiKey"
+ok "openapi"
+
+code=$(curl -s -L -o /dev/null -w '%{http_code}' "$BASE_URL/swagger")
+[ "$code" = 200 ] || fail "swagger ui devolveu $code"
+ok "swagger ui"
+
 echo "🎉 smoke test OK em $BASE_URL"

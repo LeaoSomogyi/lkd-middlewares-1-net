@@ -144,12 +144,19 @@ docker compose up --build
 ```
 
 - API: <http://localhost:8082>
+- Swagger UI: <http://localhost:8082/swagger> (documento OpenAPI em <http://localhost:8082/openapi/v1.json>)
 - MongoDB: `localhost:27017` (se a porta estiver ocupada — por exemplo pelo compose do repo Java —, use
   `MONGO_PORT=27018 docker compose up --build`)
 - API key padrão: `lkd-demo-key` (troque com `API_KEY=minha-chave docker compose up --build`)
 
 > Quer rodar sem Docker? Com o .NET 10 SDK e um Mongo local: `dotnet run --project src/Lkd.Middlewares.Api`
 > (sobe em <http://localhost:8082> pelo `launchSettings.json`).
+
+### Testando pelo Swagger
+
+1. Abra <http://localhost:8082/swagger> e clique em **Authorize**.
+2. Informe `lkd-demo-key` (header `X-Api-Key`), confirme em **Authorize** e feche a janela.
+3. Em **POST /api/products**, clique em **Try it out** → **Execute**: o corpo de exemplo já vem preenchido (`201`).
 
 ### Exemplos com `curl`
 
@@ -262,6 +269,7 @@ E no log do container (repare no `CorrelationId:` vindo do logging scope):
 | 3. Marcador | [`RequireApiKeyAttribute.cs`](src/Lkd.Middlewares.Api/Pipeline/RequireApiKeyAttribute.cs) | Atributo lido nos metadados do endpoint |
 | 4. Exceções → ProblemDetails | [`GlobalExceptionHandler.cs`](src/Lkd.Middlewares.Api/Pipeline/GlobalExceptionHandler.cs) | `IExceptionHandler`: `ProductNotFoundException` → 404, resto → 500 |
 | 4. Enriquecimento do ProblemDetails | [`ProblemDetailsCustomization.cs`](src/Lkd.Middlewares.Api/Pipeline/ProblemDetailsCustomization.cs) | Adiciona `correlationId` e `instance` em **todo** ProblemDetails (401, 400, 404, 500) |
+| OpenAPI / Swagger | [`OpenApiExtensions.cs`](src/Lkd.Middlewares.Api/Configuration/OpenApiExtensions.cs) | Transformers sobre o OpenAPI nativo: info, esquema `ApiKey` só em `[RequireApiKey]`, exemplos |
 | Trace por request | [`PipelineTrace.cs`](src/Lkd.Middlewares.Api/Pipeline/PipelineTrace.cs) | Lista em `HttpContext.Items["pipeline.trace"]` |
 | Endpoints didáticos | [`PipelineController.cs`](src/Lkd.Middlewares.Api/Controllers/PipelineController.cs) | `/api/pipeline/trace` e `/api/pipeline/boom` |
 | CRUD | [`ProductsController.cs`](src/Lkd.Middlewares.Api/Controllers/ProductsController.cs) | Controller enxuto: sem try/catch, sem `if null` |
@@ -395,6 +403,7 @@ exceção — se você não logar, ninguém loga.
 | Tratamento global de exceções | `IExceptionHandler` + `UseExceptionHandler()` | `@RestControllerAdvice` + `@ExceptionHandler` |
 | ProblemDetails (RFC 9457) | `AddProblemDetails()` / `ProblemDetails` | `ProblemDetail` / `spring.mvc.problemdetails.enabled` |
 | Validação | DataAnnotations + `[ApiController]` | Bean Validation (`@Valid`, `@NotBlank`...) |
+| OpenAPI / Swagger | `Microsoft.AspNetCore.OpenApi` (nativo) + Swagger UI do Swashbuckle | `springdoc-openapi` (comunidade) |
 | Testes de integração HTTP | `WebApplicationFactory<Program>` | `MockMvc` |
 | Substituir bean nos testes | `ConfigureTestServices` | `@MockitoBean` |
 | Mongo | `MongoDB.Driver` (oficial) | Spring Data MongoDB (`MongoRepository`) |
@@ -420,7 +429,8 @@ um fake em memória — **nenhum Mongo é necessário**. Cobrem:
 - **400 (e não 401)** para POST sem chave e com corpo inválido — a diferença intencional em relação ao Spring;
 - 400 com `errors` em camelCase e as mesmas mensagens do repo Java;
 - 404/500 como ProblemDetails, com `correlationId`, sem stack trace e com os headers preservados no 500;
-- CRUD completo (201 + `Location`, 200, 204).
+- CRUD completo (201 + `Location`, 200, 204);
+- Swagger/OpenAPI: rotas abertas sem chave, `security` só nas operações com `[RequireApiKey]` e exemplos no request.
 
 > O build da imagem Docker **não** roda os testes (para não depender de nada além do SDK).
 
@@ -474,7 +484,7 @@ lkd-middlewares-1-net/
 │   └── Lkd.Middlewares.Api/
 │       ├── Program.cs             # DI + ordem do pipeline
 │       ├── appsettings.json
-│       ├── Configuration/         # AppOptions, MongoOptions, AddMongo()
+│       ├── Configuration/         # AppOptions, MongoOptions, AddMongo(), AddLkdOpenApi()
 │       ├── Controllers/           # Products, Pipeline (trace/boom), Health
 │       ├── Domain/                # Product, ProductNotFoundException
 │       ├── Dtos/                  # ProductRequest/Response, mapeamentos, trace, health
@@ -484,6 +494,7 @@ lkd-middlewares-1-net/
 └── tests/
     └── Lkd.Middlewares.Tests/
         ├── Infrastructure/        # ApiFactory (WebApplicationFactory), repo em memória, DTOs
+        ├── OpenApiTests.cs
         ├── PipelineTests.cs
         └── ProductsTests.cs
 ```

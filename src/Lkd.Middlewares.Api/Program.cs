@@ -41,6 +41,9 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.Configure<AppOptions>(builder.Configuration.GetSection(AppOptions.SectionName));
 builder.Services.AddSingleton(TimeProvider.System);
 
+// OpenAPI nativo (Microsoft.AspNetCore.OpenApi): título, esquema ApiKey e exemplos via transformers.
+builder.Services.AddLkdOpenApi();
+
 builder.Services.AddMongo(builder.Configuration);
 builder.Services.AddScoped<IProductService, ProductService>();
 
@@ -63,6 +66,15 @@ app.UseMiddleware<CorrelationIdMiddleware>();
 // 3) Timing/logging: por fora do roteamento e do MVC, mede o custo de tudo que vem depois.
 app.UseMiddleware<RequestTimingMiddleware>();
 
+// Swagger UI em /swagger: só arquivos estáticos. Responde e CURTO-CIRCUITA aqui (não chega ao
+// roteamento nem ao MVC); por estar depois das peças 2 e 3, também ganha correlation id e timing.
+// Habilitado em todos os ambientes porque este é um projeto de estudo.
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/openapi/v1.json", "v1");
+    options.RoutePrefix = "swagger";
+});
+
 // 4) Roteamento: escolhe o endpoint (controller/action). A partir daqui HttpContext.GetEndpoint()
 //    já não é null — um middleware registrado abaixo poderia ler metadados do endpoint
 //    (ex.: [RequireApiKey]) ANTES de o controller executar. É isso que UseAuthorization faz.
@@ -81,6 +93,10 @@ app.Use(async (context, next) =>
 //    Authorization → Resource → [model binding] → Action (ApiKeyFilter, ModelStateInvalidFilter)
 //    → Controller → Exception filters → Result filters.
 app.MapControllers();
+
+// Documento OpenAPI em /openapi/v1.json. É um endpoint de infraestrutura (não é Minimal API de
+// negócio) e, por não passar pelo MVC, o ApiKeyFilter nem é chamado para ele.
+app.MapOpenApi();
 
 app.Run();
 

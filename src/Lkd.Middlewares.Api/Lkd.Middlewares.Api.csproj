@@ -9,6 +9,8 @@
   <ItemGroup>
     <!-- Sem Version: a versão vem do Directory.Packages.props (CPM). -->
     <PackageReference Include="MongoDB.Driver" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
   </ItemGroup>
 
 </Project>
