@@ -1,0 +1,21 @@
+<Project>
+  <!--
+    Central Package Management (CPM): as VERSÕES dos pacotes NuGet ficam só aqui.
+    Nos .csproj vai apenas <PackageReference Include="..." /> (sem Version).
+    Atualizar um pacote = mudar UMA linha, para a solution inteira.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup Label="API">
+    <PackageVersion Include="MongoDB.Driver" Version="3.5.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Testes">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.0" />
+  </ItemGroup>
+</Project>

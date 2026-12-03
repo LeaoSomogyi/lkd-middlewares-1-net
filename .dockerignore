@@ -1,0 +1,24 @@
+# Saídas de build (o build acontece DENTRO do container)
+**/bin/
+**/obj/
+**/out/
+**/TestResults/
+
+# IDEs / SO
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.suo
+**/.DS_Store
+
+# Git e arquivos que não entram na imagem
+.git/
+.gitignore
+.dockerignore
+docker-compose*.yml
+Dockerfile
+README.md
+LICENSE
+perf/
+tests/

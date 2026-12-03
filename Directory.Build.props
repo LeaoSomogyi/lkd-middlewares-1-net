@@ -1,0 +1,24 @@
+<Project>
+  <!--
+    Directory.Build.props: o MSBuild importa este arquivo AUTOMATICAMENTE em todo .csproj
+    que estiver nesta pasta ou abaixo dela. Tudo que é comum (TFM, nullable, metadados)
+    fica aqui, e os .csproj ficam enxutos.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- C# 14 é a versão padrão do net10.0; não precisa fixar LangVersion. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Metadados">
+    <Authors>Leão Somogyi</Authors>
+    <Company>LeaoSomogyi</Company>
+    <Product>lkd-middlewares-1-net</Product>
+    <Copyright>Copyright (c) 2026 Leão Somogyi</Copyright>
+    <RepositoryUrl>https://github.com/LeaoSomogyi/lkd-middlewares-1-net</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>
