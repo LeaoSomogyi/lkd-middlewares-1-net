@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup Label="API">
-    <PackageVersion Include="MongoDB.Driver" Version="3.5.0" />
+    <PackageVersion Include="MongoDB.Driver" Version="3.14.1" />
     <!-- Documento OpenAPI nativo. Fica na linha 10.x: a 11.x só tem target net11.0. -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <!-- Só a UI (arquivos estáticos); quem gera o documento é o pacote acima. -->
