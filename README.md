@@ -466,7 +466,24 @@ Como ler (`summaryTrendStats`: `avg`, `p(50)`, `p(95)`, `p(99)`):
 
 ### Resultados
 
-_(preenchido após a validação local)_
+Medido em 10/12/2026 num Apple M5 (10 núcleos, 16 GB), macOS 27.2.1, Docker 29.9.3 (VM com ~8 GB), ASP.NET Core 10.0.16, MongoDB 8.3.17, k6 2.4.0, notebook na tomada.
+
+**Rodada fria e rodada quente** (uma medição de cada, no mesmo container, banco zerado antes da fria; latências em ms; `req/s` é por endpoint):
+
+| Cenário | Endpoint | avg | p50 | p95 | p99 | req/s |
+|---|---|---|---|---|---|---|
+| Frio | `GET /api/products/{id}` | 1,41 | 1,00 | 2,73 | 6,85 | 20.627 |
+| Frio | `GET /api/pipeline/trace` | 0,94 | 0,69 | 1,85 | 3,49 | 20.627 |
+| Quente | `GET /api/products/{id}` | 1,28 | 1,06 | 2,25 | 5,28 | 22.497 |
+| Quente | `GET /api/pipeline/trace` | 0,88 | 0,73 | 1,70 | 3,02 | 22.497 |
+
+**Número usado no [artigo da série](https://github.com/LeaoSomogyi/lkd-java-vs-net-posts/tree/main/posts/01-middlewares)** (carga inteira, os 2 endpoints juntos): mediana das rodadas 2 a 5 (a 1ª é warmup), medida em 02/12/2026 com ASP.NET Core 10.0.15.
+
+| req/s | p50 | p95 | p99 |
+|---|---|---|---|
+| 45.743 | 0,89 ms | 1,97 ms | 3,74 ms |
+
+> Nesta medição, a carga inteira fez 41.256 req/s na rodada fria e 44.995 req/s na quente. O número do artigo fica mais perto da rodada **quente**.
 
 ## 9. Estrutura de pastas
 
